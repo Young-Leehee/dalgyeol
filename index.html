@@ -25,23 +25,27 @@
   --spot:#B8927E;--spot-t:#F1EAE5;
   --sun:#D9849E;--sat:#7F9CD6;
   --sel:#FDF9EF;
-  --cellH:92px;
+  --cellH:88px;
+  --hdrH:75px;     /* 상단 로고 영역 높이 (자동 계산) */
   --floatB:28px;   /* 팝업이 화면 바닥에서 떨어진 거리 */
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior:none}
-html.lock,html.lock body{overflow:hidden}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;
-  padding:18px 14px 16px;overscroll-behavior:none}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  padding:0 14px 16px;overscroll-behavior:none}
+header{position:sticky;top:0;z-index:6;background:var(--bg);
+  display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
 .logo{font-size:23px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gyeol)}
 .logo small{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px;letter-spacing:0}
 .icon-btn{border:0;background:var(--card);width:44.6px;height:44.6px;border-radius:14px;display:grid;place-items:center;
   color:var(--ink);box-shadow:0 2px 8px rgba(58,46,57,.07);cursor:pointer}
 .icon-btn svg{width:24.7px;height:24.7px}
-.cal{background:var(--card);border-radius:20px;padding:14px 6px 8px;box-shadow:0 4px 18px rgba(58,46,57,.06);
-  overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* 고정되는 달력 머리 (연·월 + 요일) */
+.calTop{position:sticky;top:var(--hdrH);z-index:5;background:var(--bg)}
+.calTopIn{background:var(--card);border-radius:20px 20px 0 0;padding:14px 6px 0;border-bottom:1px solid var(--line)}
+.cal{background:var(--card);border-radius:0 0 20px 20px;padding:0 6px 8px;box-shadow:0 4px 18px rgba(58,46,57,.06);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 12px}
 .title-btn{border:0;background:none;font-size:19px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;padding:4px 2px}
 .title-btn span{font-size:12px;color:var(--muted);margin-left:2px}
@@ -50,8 +54,9 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .week,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
 .week div{text-align:center;font-size:12px;color:var(--muted);padding-bottom:6px;font-weight:700}
 .week div:first-child{color:var(--sun)}.week div:last-child{color:var(--sat)}
+.mlabel{font-size:15px;font-weight:800;padding:16px 8px 8px;color:var(--ink)}
 .cell{position:relative;height:var(--cellH);cursor:pointer;border-top:1px solid var(--line);transition:background .15s}
-.cell.out{opacity:.35}
+.cell.blank{cursor:default;border-top-color:transparent}
 .cell.sel{background:var(--sel)}
 .num{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:26px;height:26px;line-height:26px;
   text-align:center;border-radius:50%;font-size:14px;font-weight:600}
@@ -69,10 +74,6 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .b-pred{bottom:28px;background:#FBE3EA;color:#C0728A}
 .b-fert{bottom:15px;background:var(--lav);color:#5D4B98}
 .b-brk{bottom:2px;background:var(--gray);color:#6E656A}
-/* 달 넘김 애니메이션 (상하) */
-.anim-up{animation:inUp .25s ease}.anim-down{animation:inDown .25s ease}
-@keyframes inUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-@keyframes inDown{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
 #spacer{height:0}
 .grab{width:36px;height:4px;border-radius:2px;background:#E3DCE0;margin:0 auto 10px}
 /* 날짜 팝업 (떠 있는 카드) */
@@ -165,18 +166,20 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <header>
   <div class="logo">달<span>결</span><small>나의 주기 기록</small></div>
   <button class="icon-btn" id="btnSet" aria-label="설정">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.820l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
 </header>
 
-<section class="cal" id="cal">
-  <div class="cal-head">
-    <button class="title-btn" id="title"></button>
-    <button class="today-btn" id="today">오늘</button>
+<div class="calTop" id="calTop">
+  <div class="calTopIn">
+    <div class="cal-head">
+      <button class="title-btn" id="title"></button>
+      <button class="today-btn" id="today">오늘</button>
+    </div>
+    <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   </div>
-  <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
-  <div class="grid" id="grid"></div>
-</section>
+</div>
+<section class="cal" id="cal"><div id="months"></div></section>
 <div id="spacer"></div>
 
 <div class="day" id="day"></div>
@@ -216,6 +219,11 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const byStart=(a,b)=>a.start<b.start?-1:a.start>b.start?1:0;
 let TODAY=ymd(new Date());
 
+/* ---------- 월 번호 (연*12+월) ---------- */
+const mkey=(y,m)=>y*12+m;
+const kY=k=>Math.floor(k/12),kM=k=>((k%12)+12)%12;
+const todayKey=()=>{const n=new Date();return mkey(n.getFullYear(),n.getMonth())};
+
 /* ---------- 저장 ---------- */
 function def(){return{periods:[],logs:{},pill:{starts:[],stops:[],taken:{}},
   settings:{cycle:28,plen:5,showOvuOnPill:false,askProt:true,pillTime:''},updatedAt:0}}
@@ -241,12 +249,12 @@ function load(){
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.updatedAt=Date.now();persist();if(window.cloudPush)window.cloudPush()}
 let S=load();persist();
-let view=new Date();view.setDate(1);
-let sel=null,sheetMode=null,pickY=view.getFullYear(),curRows=6;
+let curK=todayKey(),R0=curK-24,R1=curK+24;   // 화면에 그려진 월 범위
+let sel=null,sheetMode=null,pickY=kY(curK);
 
 window.dg={
   get:()=>S,
-  set:v=>{S=normalize(v);persist();if(sel)openDay(sel);else render()},
+  set:v=>{S=normalize(v);persist();render();if(sel)openDay(sel)},
   reset:()=>{S=def();try{localStorage.removeItem(KEY);localStorage.removeItem(OLD_KEY)}catch(e){}hideDay();render()}
 };
 
@@ -328,53 +336,87 @@ function togglePeriod(d){
   mergePeriods();
 }
 
-/* ---------- 캘린더 크기: 화면 높이에 맞춤 ---------- */
+/* ---------- 크기·위치 ---------- */
+const topH=()=>$('header').offsetHeight+$('#calTop').offsetHeight;
 function fitCells(){
-  const g=$('#grid');
-  const top=g.getBoundingClientRect().top+window.scrollY;
-  const h=Math.floor((window.innerHeight-top-28)/curRows);
-  document.documentElement.style.setProperty('--cellH',Math.max(92,Math.min(h,150))+'px');
+  document.documentElement.style.setProperty('--hdrH',$('header').offsetHeight+'px');
+  const h=Math.floor((window.innerHeight-topH()-60)/6);
+  document.documentElement.style.setProperty('--cellH',Math.max(80,Math.min(h,120))+'px');
 }
-// 날짜를 누르지 않은 상태에서는 위아래 스크롤 잠금
-function updateLock(){document.documentElement.classList.toggle('lock',!sel)}
+function setTitle(){$('#title').innerHTML=`${kY(curK)}년 ${kM(curK)+1}월<span>▾</span>`}
+function ensureRange(k){
+  let ch=false;
+  if(k-3<R0){R0=k-12;ch=true}
+  if(k+3>R1){R1=k+12;ch=true}
+  if(ch)render();
+}
+function scrollToMonth(k,smooth){
+  ensureRange(k);
+  const el=document.querySelector(`.mon[data-k="${k}"]`);if(!el)return;
+  const y=el.getBoundingClientRect().top+window.scrollY-topH();
+  window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'});
+  curK=k;setTitle();
+}
 
-/* ---------- 렌더 ---------- */
-function render(dir){
-  const y=view.getFullYear(),mo=view.getMonth();
-  $('#title').innerHTML=`${y}년 ${mo+1}월<span>▾</span>`;
+/* ---------- 렌더 (여러 달을 위아래로 이어서) ---------- */
+function render(){
   const marks=buildMarks();
-  const first=new Date(y,mo,1);
-  const days=new Date(y,mo+1,0).getDate();
-  const rows=Math.ceil((first.getDay()+days)/7);
-  curRows=rows;
   const bar=(k,o)=>`<span class="bar b-${k}${o.s?' s':''}${o.e?' e':''}">${o.label||''}</span>`;
   let h='';
-  for(let i=0;i<rows*7;i++){
-    const dt=new Date(y,mo,1-first.getDay()+i);
-    const d=ymd(dt),mk=marks[d]||{},lg=S.logs[d]||{},pi=pillInfo(d);
-    let cls='cell';
-    if(dt.getMonth()!==mo)cls+=' out';
-    if(i%7===0)cls+=' sun';if(i%7===6)cls+=' sat';
-    if(d===TODAY)cls+=' today';if(d===sel)cls+=' sel';
-    let x=`<span class="num">${dt.getDate()}</span>`;
-    if(mk.period)x+=bar('period',mk.period);else if(mk.pred)x+=bar('pred',mk.pred);
-    if(mk.fert)x+=bar('fert',mk.fert);
-    if(pi&&pi.type==='brk'){
-      const nx=addDays(d,1);
-      x+=bar('brk',{s:pi.n===1,e:pi.n===7||S.pill.starts.includes(nx),label:pi.n===1?'휴약':''});
+  for(let k=R0;k<=R1;k++){
+    const y=kY(k),mo=kM(k);
+    const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+    h+=`<div class="mon" data-k="${k}"><div class="mlabel">${mo===0?y+'년 ':''}${mo+1}월</div><div class="grid">`;
+    for(let i=0;i<first;i++)h+='<div class="cell blank"></div>';
+    for(let dd=1;dd<=days;dd++){
+      const d=ymd(new Date(y,mo,dd)),wd=(first+dd-1)%7;
+      const mk=marks[d]||{},lg=S.logs[d]||{},pi=pillInfo(d);
+      let cls='cell';
+      if(wd===0)cls+=' sun';if(wd===6)cls+=' sat';
+      if(d===TODAY)cls+=' today';if(d===sel)cls+=' sel';
+      let x=`<span class="num">${dd}</span>`;
+      if(mk.period)x+=bar('period',mk.period);else if(mk.pred)x+=bar('pred',mk.pred);
+      if(mk.fert)x+=bar('fert',mk.fert);
+      if(pi&&pi.type==='brk'){
+        const nx=addDays(d,1);
+        x+=bar('brk',{s:pi.n===1,e:pi.n===7||S.pill.starts.includes(nx),label:pi.n===1?'휴약':''});
+      }
+      let ic='';
+      if(S.pill.taken[d])ic+=ICON.pill();
+      if(lg.sex)ic+=ICON.heart(heartFilled(lg));
+      if(lg.spot)ic+=ICON.spot;
+      if(ic)x+=`<div class="ic">${ic}</div>`;
+      if(lg.memo)x+=`<div class="mm">${esc(lg.memo.split('\n')[0])}</div>`;
+      h+=`<div class="${cls}" data-d="${d}">${x}</div>`;
     }
-    let ic='';
-    if(S.pill.taken[d])ic+=ICON.pill();
-    if(lg.sex)ic+=ICON.heart(heartFilled(lg));
-    if(lg.spot)ic+=ICON.spot;
-    if(ic)x+=`<div class="ic">${ic}</div>`;
-    if(lg.memo)x+=`<div class="mm">${esc(lg.memo.split('\n')[0])}</div>`;
-    h+=`<div class="${cls}" data-d="${d}">${x}</div>`;
+    h+='</div></div>';
   }
-  const g=$('#grid');g.innerHTML=h;
-  fitCells();updateLock();
-  if(dir){g.classList.remove('anim-up','anim-down');void g.offsetWidth;g.classList.add('anim-'+dir)}
+  $('#months').innerHTML=h;
 }
+
+/* ---------- 스크롤: 제목 갱신 + 앞뒤 달 자동 추가 ---------- */
+let ticking=false,extending=false;
+function onScroll(){
+  const line=topH()+40;
+  let k=R0;
+  for(const el of document.querySelectorAll('.mon')){
+    if(el.getBoundingClientRect().top<=line)k=+el.dataset.k;else break;
+  }
+  if(k!==curK){curK=k;setTitle()}
+  if(extending)return;
+  const docH=document.documentElement.scrollHeight;
+  if(window.scrollY<400){
+    extending=true;R0-=12;render();
+    window.scrollTo(0,window.scrollY+document.documentElement.scrollHeight-docH);
+    extending=false;
+  }else if(window.scrollY+window.innerHeight>docH-400){
+    extending=true;R1+=12;render();extending=false;
+  }
+}
+window.addEventListener('scroll',()=>{
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(()=>{ticking=false;onScroll()});
+},{passive:true});
 
 /* ---------- 날짜 팝업 ---------- */
 const ck=({on,c,a,icon,tint,label,small,cls=''})=>
@@ -396,9 +438,13 @@ function dayChips(d){
   if(pi)chips.push(pi.type==='on'?`피임약 ${pi.n}일차`:`휴약 ${pi.n}/7일차`);
   return chips;
 }
+function markSel(){
+  document.querySelectorAll('.cell.sel').forEach(c=>c.classList.remove('sel'));
+  if(sel){const c=document.querySelector(`.cell[data-d="${sel}"]`);if(c)c.classList.add('sel')}
+}
 
 function openDay(d){
-  sel=d;render();
+  sel=d;markSel();
   const lg=S.logs[d]||{},pi=pillInfo(d);
   const {inP,recent,next}=periodCtx(d);
   const taken=!!S.pill.taken[d];
@@ -443,13 +489,13 @@ function openDay(d){
   $('#spacer').style.height=ph+'px';
   const cell=document.querySelector(`.cell[data-d="${d}"]`);
   if(cell){
-    const r=cell.getBoundingClientRect(),limit=window.innerHeight-ph-8;
+    const r=cell.getBoundingClientRect(),limit=window.innerHeight-ph-8,tp=topH();
     if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:'smooth'});
-    else if(r.top<0)window.scrollBy({top:r.top-8,behavior:'smooth'});
+    else if(r.top<tp)window.scrollBy({top:r.top-tp-8,behavior:'smooth'});
   }
 }
-function hideDay(){sel=null;$('#day').classList.remove('on');$('#spacer').style.height='0px';updateLock()}
-function closeDay(){hideDay();window.scrollTo({top:0,behavior:'smooth'});render()}
+function hideDay(){sel=null;$('#day').classList.remove('on');$('#spacer').style.height='0px';markSel()}
+function closeDay(){hideDay()}
 
 /* ---------- 메모 ---------- */
 function openMemo(){
@@ -465,10 +511,10 @@ function openMemo(){
 }
 
 /* ---------- 연도/월 선택 ---------- */
-function openPicker(){sheetMode='pick';pickY=view.getFullYear();drawPicker()}
+function openPicker(){sheetMode='pick';pickY=kY(curK);drawPicker()}
 function drawPicker(){
   let opts='';for(let y=pickY-15;y<=pickY+15;y++)opts+=`<option value="${y}" ${y===pickY?'selected':''}>${y}년</option>`;
-  const cy=view.getFullYear(),cm=view.getMonth();
+  const cy=kY(curK),cm=kM(curK);
   showSheet(`<div class="grab"></div><h3>연도 · 월 선택</h3>
   <div class="ypick"><button class="b" data-a="py|-1">‹</button><select id="pickY">${opts}</select><button class="b" data-a="py|1">›</button></div>
   <div class="mgrid">${Array.from({length:12},(_,i)=>
@@ -504,7 +550,7 @@ function openSettings(){
 function showSheet(h){$('#sheet').innerHTML=h;$('#sheet').scrollTop=0;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 function closeSheet(){
   $('#sheet').classList.remove('on');$('#dim').classList.remove('on');sheetMode=null;
-  if(sel)openDay(sel);else render();
+  render();if(sel)openDay(sel);
 }
 
 /* ---------- 동작 ---------- */
@@ -523,9 +569,8 @@ function act(a,v){
     case 'memosave':{const t=$('#memo');setLog(sel,'memo',t&&t.value.trim()?t.value:'');return closeSheet();}
     case 'py':pickY+=+v;return drawPicker();
     case 'pm':{
-      const n=new Date();
-      view=v==='now'?new Date(n.getFullYear(),n.getMonth(),1):new Date(pickY,+v,1);
-      hideDay();return closeSheet();}
+      const k=v==='now'?todayKey():mkey(pickY,+v);
+      hideDay();closeSheet();scrollToMonth(k,false);return;}
     case 'period':togglePeriod(d);break;
     case 'pend':{const p=S.periods.find(p=>d>=p.start&&d<=p.end);if(p)p.end=d;break;}
     case 'pdel':
@@ -558,7 +603,7 @@ function act(a,v){
       if(confirm('모든 기록을 삭제할까요? 계정에 저장된 기록도 함께 지워지고 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){S=def();save();hideDay();closeSheet()}
       return;
   }
-  save();if(sel)openDay(sel);else render();
+  save();render();if(sel)openDay(sel);
 }
 
 /* ---------- 내보내기 ---------- */
@@ -615,21 +660,12 @@ swipeClose($('#day'),closeDay);
 swipeClose($('#sheet'),()=>closeSheet());
 
 /* ---------- 이벤트 ---------- */
-function move(n){
-  if(sel){hideDay();window.scrollTo({top:0})}
-  view=new Date(view.getFullYear(),view.getMonth()+n,1);render(n>0?'up':'down');
-}
-const monthKey=d=>d.getFullYear()*12+d.getMonth();
-$('#today').onclick=()=>{
-  if(sel)hideDay();window.scrollTo({top:0});
-  const n=new Date(),dir=monthKey(n)>=monthKey(view)?'up':'down';
-  view=new Date(n.getFullYear(),n.getMonth(),1);render(dir);
-};
+$('#today').onclick=()=>{hideDay();scrollToMonth(todayKey(),true)};
 $('#title').onclick=openPicker;
 $('#btnSet').onclick=openSettings;
 $('#dim').onclick=closeSheet;
-$('#grid').onclick=e=>{
-  const c=e.target.closest('.cell');if(!c)return;
+$('#months').onclick=e=>{
+  const c=e.target.closest('.cell');if(!c||c.classList.contains('blank'))return;
   if(sel===c.dataset.d)closeDay();else openDay(c.dataset.d);
 };
 // 팝업 바깥을 누르면 닫기
@@ -642,12 +678,6 @@ document.addEventListener('pointerup',e=>{
   if(e.target.closest('#day,#sheet,#dim,#auth,.cell,button'))return;
   closeDay();
 });
-// 날짜를 누르지 않은 상태: 위아래로 끌어도 화면이 움직이지 않게
-document.addEventListener('touchmove',e=>{
-  if(sel)return;
-  if(e.target.closest('#sheet,#day,#auth'))return;
-  e.preventDefault();
-},{passive:false});
 const delegate=e=>{
   const b=e.target.closest('[data-a]');if(!b||!b.dataset.a)return;
   const s=b.dataset.a,i=s.indexOf('|');
@@ -676,36 +706,20 @@ $('#file').onchange=e=>{
   }catch(err){alert('올바른 달결 백업 파일이 아니에요.')}};
   r.readAsText(f);e.target.value='';
 };
-/* 캘린더 상하 스와이프: 위로 쓸면 다음 달, 아래로 쓸면 이전 달 */
-const cal=$('#cal');let tx=null,ty=0,sy=0,lastWheel=0;
-cal.addEventListener('touchstart',e=>{
-  tx=e.touches[0].clientX;ty=e.touches[0].clientY;sy=window.scrollY;
-},{passive:true});
-cal.addEventListener('touchend',e=>{
-  if(tx==null)return;
-  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  // 날짜 팝업이 열려 화면이 실제로 스크롤된 경우에는 달을 넘기지 않음
-  const scrolled=Math.abs(window.scrollY-sy)>4;
-  if(!scrolled&&Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.3)move(dy<0?1:-1);
-  tx=null;
-},{passive:true});
-cal.addEventListener('wheel',e=>{
-  if(sel)return;
-  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>25&&Date.now()-lastWheel>600){
-    lastWheel=Date.now();move(e.deltaY>0?1:-1);
-  }
-},{passive:true});
 document.addEventListener('keydown',e=>{
   if(sheetMode||!$('#auth').classList.contains('hide'))return;
-  if(e.key==='ArrowLeft'||e.key==='ArrowUp')move(-1);
-  if(e.key==='ArrowRight'||e.key==='ArrowDown')move(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();scrollToMonth(curK-1,true)}
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();scrollToMonth(curK+1,true)}
   if(e.key==='Escape'&&sel)closeDay();
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){const t=ymd(new Date());if(t!==TODAY){TODAY=t;render()}else fitCells()}
+  if(document.visibilityState==='visible'){const t=ymd(new Date());if(t!==TODAY){TODAY=t;render();markSel()}}
 });
-window.addEventListener('resize',fitCells);
-window.addEventListener('orientationchange',()=>setTimeout(fitCells,300));
+// 화면 폭이 바뀔 때만 크기 재계산 (주소창 숨김 등으로 높이만 바뀔 땐 무시)
+let lastW=window.innerWidth;
+const refit=()=>{const k=curK;fitCells();scrollToMonth(k,false)};
+window.addEventListener('resize',()=>{if(window.innerWidth!==lastW){lastW=window.innerWidth;refit()}});
+window.addEventListener('orientationchange',()=>setTimeout(refit,300));
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -715,7 +729,7 @@ setTimeout(()=>{
   }
 },10000);
 
-render();
+fitCells();render();scrollToMonth(curK,false);
 </script>
 
 <!-- ===== 클라우드 저장 (Firebase) ===== -->
