@@ -1,4 +1,4 @@
-const CACHE = 'dalgyeol-cache-v5';
+const CACHE = 'dalgyeol-cache-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-512.png'];
 const ALLOW = ['cdn.jsdelivr.net', 'www.gstatic.com'];
 
