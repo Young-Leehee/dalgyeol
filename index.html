@@ -26,32 +26,31 @@
   --sun:#D9849E;--sat:#7F9CD6;
   --sel:#FDF9EF;
   --cellH:88px;
-  --hdrH:77px;       /* 상단 로고 영역 높이 (자동 계산) */
+  --hdrH:72px;       /* 상단 로고 줄 높이 (자동 계산) */
   --floatB:28px;     /* 설정·메모 창이 화면 바닥에서 떨어진 거리 */
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:none}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;padding:0 14px 16px}
+/* 상단 로고 줄 (고정) */
 header{position:sticky;top:0;z-index:6;background:var(--bg);
-  display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
-.logo{font-size:23px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gyeol)}
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 0 12px}
+.logo{font-size:23px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.logo span{color:var(--gyeol)}
 .logo small{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px;letter-spacing:0}
-.icon-btn{border:0;background:var(--card);width:44.6px;height:44.6px;border-radius:14px;display:grid;place-items:center;
+.hbtns{display:flex;align-items:center;gap:8px;flex:none}
+.icon-btn{border:0;background:var(--card);width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
   color:var(--ink);box-shadow:0 2px 8px rgba(58,46,57,.07);cursor:pointer}
-.icon-btn svg{width:24.7px;height:24.7px}
-/* 고정되는 달력 머리 (연·월 + 요일) */
+.icon-btn svg{width:22px;height:22px}
+.today-btn{border:0;background:var(--card);border-radius:13px;height:40px;padding:0 14px;
+  font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(58,46,57,.07)}
+/* 고정되는 요일 줄 */
 .calTop{position:sticky;top:var(--hdrH);z-index:5;background:var(--bg)}
-.calTopIn{background:var(--card);border-radius:20px 20px 0 0;padding:14px 6px 0;border-bottom:1px solid var(--line)}
+.calTopIn{background:var(--card);border-radius:20px 20px 0 0;padding:12px 6px 0;border-bottom:1px solid var(--line)}
 .cal{background:var(--card);border-radius:0 0 20px 20px;padding:0 6px 8px;box-shadow:0 4px 18px rgba(58,46,57,.06);
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 12px}
-.title-btn{border:0;background:none;font-size:19px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;padding:4px 2px}
-.title-btn span{font-size:12px;color:var(--muted);margin-left:2px}
-.today-btn{border:0;background:var(--bg);border-radius:10px;height:34px;padding:0 14px;
-  font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
 .week,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.week div{text-align:center;font-size:12px;color:var(--muted);padding-bottom:6px;font-weight:700}
+.week div{text-align:center;font-size:12px;color:var(--muted);padding-bottom:8px;font-weight:700}
 .week div:first-child{color:var(--sun)}.week div:last-child{color:var(--sat)}
 /* 달 제목 (예: 2027년 2월) */
 .mlabel{font-size:20px;font-weight:800;letter-spacing:-.3px;padding:30px 10px 14px;color:var(--ink)}
@@ -78,15 +77,15 @@ header{position:sticky;top:0;z-index:6;background:var(--bg);
 .b-brk{bottom:2px;background:var(--gray);color:#6E656A}
 #spacer{height:0}
 .grab{width:36px;height:4px;border-radius:2px;background:#E3DCE0;margin:0 auto 10px}
-/* 날짜 팝업: 화면 맨 아래에 붙는 시트 */
-.day{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);
-  width:100%;max-width:480px;max-height:55vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(58,46,57,.12);
-  padding:0 18px calc(18px + env(safe-area-inset-bottom));z-index:9;transition:transform .25s}
+/* 날짜 팝업: 화면 맨 아래에 붙는 시트 (내부 스크롤 없음) */
+.day{position:fixed;left:50%;bottom:0;transform:translate(-50%,calc(100% + 40px));
+  width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;
+  box-shadow:0 -6px 24px rgba(58,46,57,.12);
+  padding:10px 18px calc(16px + env(safe-area-inset-bottom));z-index:9;transition:transform .25s;
+  touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.day::after{content:'';position:absolute;left:0;right:0;top:100%;height:140px;background:#fff} /* 바닥 아래까지 흰색 */
 .day.on{transform:translate(-50%,0)}
-/* 끌어서 닫는 손잡이 영역 (손잡이 + 날짜 제목 줄) */
-.dtop{position:sticky;top:0;z-index:2;background:#fff;padding-top:10px;touch-action:none;cursor:grab}
-.dtop .grab{width:44px;height:5px;margin:0 auto 12px}
+.day .grab{width:44px;height:5px;margin:0 auto 12px}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px}
 .dl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .dt{font-size:17px;font-weight:800;margin-right:2px}
@@ -170,17 +169,19 @@ textarea{width:100%;min-height:64px;resize:vertical}
 
 <header>
   <div class="logo">달<span>결</span><small>나의 주기 기록</small></div>
-  <button class="icon-btn" id="btnSet" aria-label="설정">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-  </button>
+  <div class="hbtns">
+    <button class="today-btn" id="today">오늘</button>
+    <button class="icon-btn" id="btnPick" aria-label="연월 선택">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSet" aria-label="설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
 </header>
 
 <div class="calTop" id="calTop">
   <div class="calTopIn">
-    <div class="cal-head">
-      <button class="title-btn" id="title"></button>
-      <button class="today-btn" id="today">오늘</button>
-    </div>
     <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   </div>
 </div>
@@ -193,7 +194,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <input type="file" id="file" accept=".json,application/json" hidden>
 
 <script>
-const APP_VER='달결 v4';
+const APP_VER='달결 v5';
 const KEY='dalgyeol-v1',OLD_KEY='lunanote-v1';
 const $=s=>document.querySelector(s);
 const WD=['일','월','화','수','목','금','토'];
@@ -350,7 +351,6 @@ function fitCells(){
   const h=Math.floor((window.innerHeight-topH()-60)/6);
   document.documentElement.style.setProperty('--cellH',Math.max(80,Math.min(h,110))+'px');
 }
-function setTitle(){$('#title').innerHTML=`${kY(curK)}년 ${kM(curK)+1}월<span>▾</span>`}
 function ensureRange(k){
   let ch=false;
   if(k-3<R0){R0=k-12;ch=true}
@@ -362,7 +362,7 @@ function scrollToMonth(k,smooth){
   const el=document.querySelector(`.mon[data-k="${k}"]`);if(!el)return;
   const y=el.getBoundingClientRect().top+window.scrollY-topH();
   window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'});
-  curK=k;setTitle();
+  curK=k;
 }
 
 /* ---------- 렌더: 달마다 제목 + 달력, 위아래로 이어짐 ---------- */
@@ -403,7 +403,7 @@ function render(){
   $('#months').innerHTML=h;
 }
 
-/* ---------- 스크롤: 위쪽 제목 갱신 + 앞뒤 달 자동 추가 ---------- */
+/* ---------- 스크롤: 현재 달 기억 + 앞뒤 달 자동 추가 ---------- */
 let ticking=false,extending=false;
 function onScroll(){
   const line=topH()+cellH()*0.5;
@@ -411,7 +411,7 @@ function onScroll(){
   for(const el of document.querySelectorAll('.mon')){
     if(el.getBoundingClientRect().top<=line)k=+el.dataset.k;else break;
   }
-  if(k!==curK){curK=k;setTitle()}
+  curK=k;
   if(extending)return;
   const docH=document.documentElement.scrollHeight;
   if(window.scrollY<500){
@@ -457,10 +457,10 @@ function openDay(d,noScroll){
   const lg=S.logs[d]||{},pi=pillInfo(d);
   const {inP,recent,next}=periodCtx(d);
   const taken=!!S.pill.taken[d];
-  let h=`<div class="dtop"><div class="grab"></div>
+  let h=`<div class="grab"></div>
     <div class="dh"><div class="dl"><span class="dt">${fmtLong(d)}</span>
     ${dayChips(d).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
-    <button class="fab" data-a="memo" aria-label="메모">${lg.memo?ICON.pencil:ICON.plus}</button></div></div><div class="list">`;
+    <button class="fab" data-a="memo" aria-label="메모">${lg.memo?ICON.pencil:ICON.plus}</button></div><div class="list">`;
 
   // 생리: 상황에 따라 시작 / 종료 / n일차
   if(inP){
@@ -649,37 +649,33 @@ async function saveFile(name,text,type){
 }
 
 /* ---------- 날짜 팝업 터치 처리 ----------
-   · 손잡이/날짜 제목 줄(.dtop)을 아래로 끌면 → 팝업 닫기
-   · 항목 부분을 끌면 → 팝업 안에서만 스크롤, 뒤 달력은 움직이지 않음
-   · 팝업 바깥(달력)을 끌면 → 달력 스크롤 (팝업 유지) */
+   · 팝업 위의 모든 손가락 움직임은 달력으로 전달하지 않음 (달력 스크롤 안 됨)
+   · 팝업 어디든 아래로 끌면 → 팝업 닫기
+   · 짧게 누르면 → 항목 선택
+   · 달력 스크롤은 팝업 바깥에서만 */
+let dayDragAt=0;
 (function(){
-  const el=$('#day');let y0=0,dy=0,lastY=0,drag=false;
+  const el=$('#day');let y0=null,dy=0;
   el.addEventListener('touchstart',e=>{
-    const y=e.touches[0].clientY;lastY=y;
-    drag=!!e.target.closest('.dtop');
-    if(drag){y0=y;dy=0}
+    if(e.touches.length>1){y0=null;return}
+    y0=e.touches[0].clientY;dy=0;
   },{passive:true});
   el.addEventListener('touchmove',e=>{
-    const y=e.touches[0].clientY;
-    if(drag){
-      e.preventDefault();
-      dy=Math.max(0,y-y0);
-      el.style.transition='none';el.style.transform=`translate(-50%,${dy}px)`;
-      return;
-    }
-    const fingerUp=y<lastY;lastY=y;
-    const canScroll=el.scrollHeight>el.clientHeight+1;
-    const atTop=el.scrollTop<=0,atBottom=el.scrollTop+el.clientHeight>=el.scrollHeight-1;
-    if(!canScroll||(!fingerUp&&atTop)||(fingerUp&&atBottom))e.preventDefault();
+    e.preventDefault();
+    if(y0==null)return;
+    dy=Math.max(0,e.touches[0].clientY-y0);
+    if(dy>6){el.style.transition='none';el.style.transform=`translate(-50%,${dy}px)`}
   },{passive:false});
   const end=()=>{
-    if(!drag)return;drag=false;
+    if(y0==null)return;
+    if(dy>6)dayDragAt=Date.now();          // 끈 직후 항목이 눌리지 않게
     el.style.transition='';el.style.transform='';
     if(dy>60)closeDay();
-    dy=0;
+    y0=null;dy=0;
   };
   el.addEventListener('touchend',end);
   el.addEventListener('touchcancel',end);
+  el.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 })();
 
 /* ---------- 설정·메모 창: 아래로 끌어서 닫기 ---------- */
@@ -705,7 +701,7 @@ swipeClose($('#sheet'),()=>closeSheet());
 
 /* ---------- 이벤트 ---------- */
 $('#today').onclick=()=>{hideDay();scrollToMonth(todayKey(),true)};
-$('#title').onclick=openPicker;
+$('#btnPick').onclick=openPicker;
 $('#btnSet').onclick=openSettings;
 $('#dim').onclick=closeSheet;
 $('#months').onclick=e=>{
@@ -728,7 +724,7 @@ const delegate=e=>{
   const s=b.dataset.a,i=s.indexOf('|');
   i<0?act(s):act(s.slice(0,i),s.slice(i+1));
 };
-$('#day').onclick=delegate;
+$('#day').onclick=e=>{if(Date.now()-dayDragAt<400)return;delegate(e)};
 $('#sheet').onclick=delegate;
 $('#sheet').addEventListener('change',e=>{
   const t=e.target;
