@@ -10,8 +10,8 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#FBF7F4">
 <title>달결</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.json?v=2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
 :root{
@@ -69,9 +69,10 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .b-pred{bottom:28px;background:#FBE3EA;color:#C0728A}
 .b-fert{bottom:15px;background:var(--lav);color:#5D4B98}
 .b-brk{bottom:2px;background:var(--gray);color:#6E656A}
-.anim-l{animation:inL .25s ease}.anim-r{animation:inR .25s ease}
-@keyframes inL{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
-@keyframes inR{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+/* 달 넘김 애니메이션 (상하) */
+.anim-up{animation:inUp .25s ease}.anim-down{animation:inDown .25s ease}
+@keyframes inUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inDown{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
 #spacer{height:0}
 .grab{width:36px;height:4px;border-radius:2px;background:#E3DCE0;margin:0 auto 10px}
 /* 날짜 팝업 (떠 있는 카드) */
@@ -164,7 +165,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <header>
   <div class="logo">달<span>결</span><small>나의 주기 기록</small></div>
   <button class="icon-btn" id="btnSet" aria-label="설정">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.820l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
 </header>
 
@@ -191,9 +192,10 @@ const WD=['일','월','화','수','목','금','토'];
 /* ---------- 아이콘 (SVG) ---------- */
 const ICON={
   period:`<svg viewBox="0 0 24 24"><path d="M12 3.5C9.2 7.6 6.5 10.7 6.5 14.2a5.5 5.5 0 0 0 11 0c0-3.5-2.7-6.6-5.5-10.7z" fill="var(--period)"/></svg>`,
-  pill:(c1='var(--pill)',c2='var(--pill-l)')=>`<svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)">
-    <rect x="3.5" y="8.5" width="17" height="7" rx="3.5" fill="${c2}"/>
-    <path d="M12 8.5H7a3.5 3.5 0 0 0 0 7h5z" fill="${c1}"/></g></svg>`,
+  // 원형 알약 (가운데 분할선)
+  pill:(c1='var(--pill)',c2='var(--pill-l)')=>`<svg viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5" fill="${c2}" stroke="${c1}" stroke-width="2.2"/>
+    <path d="M8 12h8" stroke="${c1}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   heart:(fill)=>`<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"
     fill="${fill?'var(--heart)':'#fff'}" stroke="var(--heart)" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
   spot:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" fill="var(--spot)"/></svg>`,
@@ -371,7 +373,7 @@ function render(dir){
   }
   const g=$('#grid');g.innerHTML=h;
   fitCells();updateLock();
-  if(dir){g.classList.remove('anim-l','anim-r');void g.offsetWidth;g.classList.add('anim-'+dir)}
+  if(dir){g.classList.remove('anim-up','anim-down');void g.offsetWidth;g.classList.add('anim-'+dir)}
 }
 
 /* ---------- 날짜 팝업 ---------- */
@@ -615,9 +617,14 @@ swipeClose($('#sheet'),()=>closeSheet());
 /* ---------- 이벤트 ---------- */
 function move(n){
   if(sel){hideDay();window.scrollTo({top:0})}
-  view=new Date(view.getFullYear(),view.getMonth()+n,1);render(n>0?'l':'r');
+  view=new Date(view.getFullYear(),view.getMonth()+n,1);render(n>0?'up':'down');
 }
-$('#today').onclick=()=>{if(sel)hideDay();window.scrollTo({top:0});view=new Date();view.setDate(1);render('l')};
+const monthKey=d=>d.getFullYear()*12+d.getMonth();
+$('#today').onclick=()=>{
+  if(sel)hideDay();window.scrollTo({top:0});
+  const n=new Date(),dir=monthKey(n)>=monthKey(view)?'up':'down';
+  view=new Date(n.getFullYear(),n.getMonth(),1);render(dir);
+};
 $('#title').onclick=openPicker;
 $('#btnSet').onclick=openSettings;
 $('#dim').onclick=closeSheet;
@@ -669,22 +676,29 @@ $('#file').onchange=e=>{
   }catch(err){alert('올바른 달결 백업 파일이 아니에요.')}};
   r.readAsText(f);e.target.value='';
 };
-const cal=$('#cal');let tx=null,ty=0,lastWheel=0;
-cal.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+/* 캘린더 상하 스와이프: 위로 쓸면 다음 달, 아래로 쓸면 이전 달 */
+const cal=$('#cal');let tx=null,ty=0,sy=0,lastWheel=0;
+cal.addEventListener('touchstart',e=>{
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;sy=window.scrollY;
+},{passive:true});
 cal.addEventListener('touchend',e=>{
   if(tx==null)return;
   const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)move(dx<0?1:-1);
+  // 날짜 팝업이 열려 화면이 실제로 스크롤된 경우에는 달을 넘기지 않음
+  const scrolled=Math.abs(window.scrollY-sy)>4;
+  if(!scrolled&&Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.3)move(dy<0?1:-1);
   tx=null;
 },{passive:true});
 cal.addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&Math.abs(e.deltaX)>25&&Date.now()-lastWheel>450){
-    lastWheel=Date.now();move(e.deltaX>0?1:-1);
+  if(sel)return;
+  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&Math.abs(e.deltaY)>25&&Date.now()-lastWheel>600){
+    lastWheel=Date.now();move(e.deltaY>0?1:-1);
   }
 },{passive:true});
 document.addEventListener('keydown',e=>{
   if(sheetMode||!$('#auth').classList.contains('hide'))return;
-  if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')move(-1);
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')move(1);
   if(e.key==='Escape'&&sel)closeDay();
 });
 document.addEventListener('visibilitychange',()=>{
