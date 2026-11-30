@@ -25,15 +25,15 @@
   --spot:#B8927E;--spot-t:#F1EAE5;
   --sun:#D9849E;--sat:#7F9CD6;
   --sel:#FDF9EF;
+  --mline:#D9CDD4;   /* 달이 바뀌는 경계선 */
   --cellH:88px;
-  --hdrH:75px;     /* 상단 로고 영역 높이 (자동 계산) */
-  --floatB:28px;   /* 팝업이 화면 바닥에서 떨어진 거리 */
+  --hdrH:77px;       /* 상단 로고 영역 높이 (자동 계산) */
+  --floatB:28px;     /* 팝업이 화면 바닥에서 떨어진 거리 */
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:none}
 body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;
-  padding:0 14px 16px;overscroll-behavior:none}
+  background:var(--bg);color:var(--ink);max-width:480px;margin:0 auto;padding:0 14px 16px}
 header{position:sticky;top:0;z-index:6;background:var(--bg);
   display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
 .logo{font-size:23px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gyeol)}
@@ -54,12 +54,13 @@ header{position:sticky;top:0;z-index:6;background:var(--bg);
 .week,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
 .week div{text-align:center;font-size:12px;color:var(--muted);padding-bottom:6px;font-weight:700}
 .week div:first-child{color:var(--sun)}.week div:last-child{color:var(--sat)}
-.mlabel{font-size:15px;font-weight:800;padding:16px 8px 8px;color:var(--ink)}
 .cell{position:relative;height:var(--cellH);cursor:pointer;border-top:1px solid var(--line);transition:background .15s}
-.cell.blank{cursor:default;border-top-color:transparent}
+.cell.mtop{border-top:2px solid var(--mline)}      /* 새 달의 첫 주 */
+.cell.mleft{box-shadow:inset 2px 0 0 var(--mline)} /* 1일의 왼쪽 경계 */
 .cell.sel{background:var(--sel)}
-.num{position:absolute;top:5px;left:50%;transform:translateX(-50%);width:26px;height:26px;line-height:26px;
-  text-align:center;border-radius:50%;font-size:14px;font-weight:600}
+.num{position:absolute;top:5px;left:50%;transform:translateX(-50%);min-width:26px;height:26px;line-height:26px;
+  text-align:center;border-radius:13px;font-size:14px;font-weight:600;white-space:nowrap}
+.num.m1{padding:0 6px;font-size:13px;font-weight:800;color:var(--gyeol)!important}
 .cell.sun .num{color:var(--sun)}.cell.sat .num{color:var(--sat)}
 .cell.today .num{background:var(--ink);color:#fff!important}
 .ic{position:absolute;top:33px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:2px;line-height:1}
@@ -78,7 +79,7 @@ header{position:sticky;top:0;z-index:6;background:var(--bg);
 .grab{width:36px;height:4px;border-radius:2px;background:#E3DCE0;margin:0 auto 10px}
 /* 날짜 팝업 (떠 있는 카드) */
 .day{position:fixed;left:50%;bottom:var(--floatB);transform:translate(-50%,calc(100% + 60px));
-  width:calc(100% - 24px);max-width:456px;max-height:50vh;overflow:auto;
+  width:calc(100% - 24px);max-width:456px;max-height:50vh;overflow:auto;overscroll-behavior:contain;
   background:#fff;border-radius:22px;box-shadow:0 8px 30px rgba(58,46,57,.16);
   padding:10px 18px 18px;z-index:9;transition:transform .25s}
 .day.on{transform:translate(-50%,0)}
@@ -179,7 +180,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
     <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
   </div>
 </div>
-<section class="cal" id="cal"><div id="months"></div></section>
+<section class="cal" id="cal"><div class="grid" id="months"></div></section>
 <div id="spacer"></div>
 
 <div class="day" id="day"></div>
@@ -188,6 +189,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <input type="file" id="file" accept=".json,application/json" hidden>
 
 <script>
+const APP_VER='달결 v2 · 연속 스크롤';
 const KEY='dalgyeol-v1',OLD_KEY='lunanote-v1';
 const $=s=>document.querySelector(s);
 const WD=['일','월','화','수','목','금','토'];
@@ -249,7 +251,8 @@ function load(){
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function save(){S.updatedAt=Date.now();persist();if(window.cloudPush)window.cloudPush()}
 let S=load();persist();
-let curK=todayKey(),R0=curK-24,R1=curK+24;   // 화면에 그려진 월 범위
+let curK=todayKey(),R0=curK-24,R1=curK+24;   // 그려진 월 범위
+let RS='';                                   // 그려진 첫 날짜 (일요일)
 let sel=null,sheetMode=null,pickY=kY(curK);
 
 window.dg={
@@ -338,9 +341,10 @@ function togglePeriod(d){
 
 /* ---------- 크기·위치 ---------- */
 const topH=()=>$('header').offsetHeight+$('#calTop').offsetHeight;
+const cellH=()=>{const c=$('#months').firstElementChild;return c?c.offsetHeight:88};
 function fitCells(){
   document.documentElement.style.setProperty('--hdrH',$('header').offsetHeight+'px');
-  const h=Math.floor((window.innerHeight-topH()-60)/6);
+  const h=Math.floor((window.innerHeight-topH()-30)/6);
   document.documentElement.style.setProperty('--cellH',Math.max(80,Math.min(h,120))+'px');
 }
 function setTitle(){$('#title').innerHTML=`${kY(curK)}년 ${kM(curK)+1}월<span>▾</span>`}
@@ -352,64 +356,64 @@ function ensureRange(k){
 }
 function scrollToMonth(k,smooth){
   ensureRange(k);
-  const el=document.querySelector(`.mon[data-k="${k}"]`);if(!el)return;
+  const first=ymd(new Date(kY(k),kM(k),1));
+  const el=document.querySelector(`.cell[data-d="${first}"]`);if(!el)return;
   const y=el.getBoundingClientRect().top+window.scrollY-topH();
   window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'});
   curK=k;setTitle();
 }
 
-/* ---------- 렌더 (여러 달을 위아래로 이어서) ---------- */
+/* ---------- 렌더: 주 단위로 끊김 없이 이어지는 한 장의 달력 ---------- */
 function render(){
   const marks=buildMarks();
   const bar=(k,o)=>`<span class="bar b-${k}${o.s?' s':''}${o.e?' e':''}">${o.label||''}</span>`;
+  const dt=new Date(kY(R0),kM(R0),1);dt.setDate(1-dt.getDay());        // 시작: 일요일
+  const endD=new Date(kY(R1),kM(R1)+1,0);endD.setDate(endD.getDate()+(6-endD.getDay())); // 끝: 토요일
+  RS=ymd(dt);
   let h='';
-  for(let k=R0;k<=R1;k++){
-    const y=kY(k),mo=kM(k);
-    const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
-    h+=`<div class="mon" data-k="${k}"><div class="mlabel">${mo===0?y+'년 ':''}${mo+1}월</div><div class="grid">`;
-    for(let i=0;i<first;i++)h+='<div class="cell blank"></div>';
-    for(let dd=1;dd<=days;dd++){
-      const d=ymd(new Date(y,mo,dd)),wd=(first+dd-1)%7;
-      const mk=marks[d]||{},lg=S.logs[d]||{},pi=pillInfo(d);
-      let cls='cell';
-      if(wd===0)cls+=' sun';if(wd===6)cls+=' sat';
-      if(d===TODAY)cls+=' today';if(d===sel)cls+=' sel';
-      let x=`<span class="num">${dd}</span>`;
-      if(mk.period)x+=bar('period',mk.period);else if(mk.pred)x+=bar('pred',mk.pred);
-      if(mk.fert)x+=bar('fert',mk.fert);
-      if(pi&&pi.type==='brk'){
-        const nx=addDays(d,1);
-        x+=bar('brk',{s:pi.n===1,e:pi.n===7||S.pill.starts.includes(nx),label:pi.n===1?'휴약':''});
-      }
-      let ic='';
-      if(S.pill.taken[d])ic+=ICON.pill();
-      if(lg.sex)ic+=ICON.heart(heartFilled(lg));
-      if(lg.spot)ic+=ICON.spot;
-      if(ic)x+=`<div class="ic">${ic}</div>`;
-      if(lg.memo)x+=`<div class="mm">${esc(lg.memo.split('\n')[0])}</div>`;
-      h+=`<div class="${cls}" data-d="${d}">${x}</div>`;
+  while(dt<=endD){
+    const d=ymd(dt),wd=dt.getDay(),dd=dt.getDate(),mo=dt.getMonth();
+    const mk=marks[d]||{},lg=S.logs[d]||{},pi=pillInfo(d);
+    let cls='cell';
+    if(wd===0)cls+=' sun';if(wd===6)cls+=' sat';
+    if(dd<=7)cls+=' mtop';                 // 새 달 첫 주: 위쪽 경계선
+    if(dd===1&&wd!==0)cls+=' mleft';       // 1일: 왼쪽 경계선
+    if(d===TODAY)cls+=' today';if(d===sel)cls+=' sel';
+    let x=dd===1?`<span class="num m1">${mo+1}월</span>`:`<span class="num">${dd}</span>`;
+    if(mk.period)x+=bar('period',mk.period);else if(mk.pred)x+=bar('pred',mk.pred);
+    if(mk.fert)x+=bar('fert',mk.fert);
+    if(pi&&pi.type==='brk'){
+      const nx=addDays(d,1);
+      x+=bar('brk',{s:pi.n===1,e:pi.n===7||S.pill.starts.includes(nx),label:pi.n===1?'휴약':''});
     }
-    h+='</div></div>';
+    let ic='';
+    if(S.pill.taken[d])ic+=ICON.pill();
+    if(lg.sex)ic+=ICON.heart(heartFilled(lg));
+    if(lg.spot)ic+=ICON.spot;
+    if(ic)x+=`<div class="ic">${ic}</div>`;
+    if(lg.memo)x+=`<div class="mm">${esc(lg.memo.split('\n')[0])}</div>`;
+    h+=`<div class="${cls}" data-d="${d}">${x}</div>`;
+    dt.setDate(dd+1);
   }
   $('#months').innerHTML=h;
 }
 
-/* ---------- 스크롤: 제목 갱신 + 앞뒤 달 자동 추가 ---------- */
+/* ---------- 스크롤: 위쪽 제목 갱신 + 앞뒤 달 자동 추가 ---------- */
 let ticking=false,extending=false;
 function onScroll(){
-  const line=topH()+40;
-  let k=R0;
-  for(const el of document.querySelectorAll('.mon')){
-    if(el.getBoundingClientRect().top<=line)k=+el.dataset.k;else break;
-  }
+  // 헤더 아래 약 1.5줄 지점에 있는 주의 토요일 기준으로 현재 달 표시
+  const gTop=$('#months').getBoundingClientRect().top,ch=cellH();
+  const row=Math.max(0,Math.floor((topH()+ch*1.5-gTop)/ch));
+  const d=parse(addDays(RS,row*7+6));
+  const k=mkey(d.getFullYear(),d.getMonth());
   if(k!==curK){curK=k;setTitle()}
   if(extending)return;
   const docH=document.documentElement.scrollHeight;
-  if(window.scrollY<400){
+  if(window.scrollY<500){
     extending=true;R0-=12;render();
     window.scrollTo(0,window.scrollY+document.documentElement.scrollHeight-docH);
     extending=false;
-  }else if(window.scrollY+window.innerHeight>docH-400){
+  }else if(window.scrollY+window.innerHeight>docH-500){
     extending=true;R1+=12;render();extending=false;
   }
 }
@@ -443,7 +447,7 @@ function markSel(){
   if(sel){const c=document.querySelector(`.cell[data-d="${sel}"]`);if(c)c.classList.add('sel')}
 }
 
-function openDay(d){
+function openDay(d,noScroll){
   sel=d;markSel();
   const lg=S.logs[d]||{},pi=pillInfo(d);
   const {inP,recent,next}=periodCtx(d);
@@ -487,6 +491,8 @@ function openDay(d){
   const fb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--floatB'))||28;
   const ph=box.offsetHeight+fb;
   $('#spacer').style.height=ph+'px';
+  if(noScroll)return;
+  // 누른 날짜가 팝업에 가려지면 살짝 올려줌
   const cell=document.querySelector(`.cell[data-d="${d}"]`);
   if(cell){
     const r=cell.getBoundingClientRect(),limit=window.innerHeight-ph-8,tp=topH();
@@ -544,13 +550,14 @@ function openSettings(){
     <button class="b" data-a="csv">기록 다운로드 (CSV)</button>
     <button class="b" data-a="json">백업 파일 (JSON)</button>
     <button class="b" data-a="imp">백업 불러오기</button>
-    <button class="b" data-a="reset" style="color:var(--heart)">전체 삭제</button></div></div>`);
+    <button class="b" data-a="reset" style="color:var(--heart)">전체 삭제</button></div></div>
+  <p class="note" style="margin-top:16px;text-align:center">${APP_VER}</p>`);
 }
 
 function showSheet(h){$('#sheet').innerHTML=h;$('#sheet').scrollTop=0;$('#sheet').classList.add('on');$('#dim').classList.add('on')}
 function closeSheet(){
   $('#sheet').classList.remove('on');$('#dim').classList.remove('on');sheetMode=null;
-  render();if(sel)openDay(sel);
+  render();if(sel)openDay(sel,true);
 }
 
 /* ---------- 동작 ---------- */
@@ -603,7 +610,7 @@ function act(a,v){
       if(confirm('모든 기록을 삭제할까요? 계정에 저장된 기록도 함께 지워지고 되돌릴 수 없어요.')&&confirm('정말 삭제할까요?')){S=def();save();hideDay();closeSheet()}
       return;
   }
-  save();render();if(sel)openDay(sel);
+  save();render();if(sel)openDay(sel,true);
 }
 
 /* ---------- 내보내기 ---------- */
@@ -637,7 +644,7 @@ async function saveFile(name,text,type){
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 
-/* ---------- 아래로 끌어서 닫기 ---------- */
+/* ---------- 아래로 끌어서 닫기 (팝업 자체를 끌 때만) ---------- */
 function swipeClose(el,onClose){
   let y0=null,dy=0;
   el.addEventListener('touchstart',e=>{
@@ -665,16 +672,17 @@ $('#title').onclick=openPicker;
 $('#btnSet').onclick=openSettings;
 $('#dim').onclick=closeSheet;
 $('#months').onclick=e=>{
-  const c=e.target.closest('.cell');if(!c||c.classList.contains('blank'))return;
+  const c=e.target.closest('.cell');if(!c)return;
   if(sel===c.dataset.d)closeDay();else openDay(c.dataset.d);
 };
-// 팝업 바깥을 누르면 닫기
+// 팝업 바깥의 빈 곳을 '탭'하면 닫기 (스크롤은 닫지 않음)
 let pd=null;
-document.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});
+document.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,t:Date.now()}});
+document.addEventListener('pointercancel',()=>{pd=null});
 document.addEventListener('pointerup',e=>{
   if(!pd)return;
-  const moved=Math.abs(e.clientX-pd.x)+Math.abs(e.clientY-pd.y);pd=null;
-  if(moved>10||!sel||sheetMode)return;
+  const moved=Math.abs(e.clientX-pd.x)+Math.abs(e.clientY-pd.y),long=Date.now()-pd.t>500;pd=null;
+  if(moved>8||long||!sel||sheetMode)return;
   if(e.target.closest('#day,#sheet,#dim,#auth,.cell,button'))return;
   closeDay();
 });
@@ -713,9 +721,9 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&sel)closeDay();
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){const t=ymd(new Date());if(t!==TODAY){TODAY=t;render();markSel()}}
+  if(document.visibilityState==='visible'){const t=ymd(new Date());if(t!==TODAY){TODAY=t;render()}}
 });
-// 화면 폭이 바뀔 때만 크기 재계산 (주소창 숨김 등으로 높이만 바뀔 땐 무시)
+// 화면 폭이 바뀔 때만 크기 재계산 (주소창이 숨겨지며 높이만 바뀔 땐 무시)
 let lastW=window.innerWidth;
 const refit=()=>{const k=curK;fitCells();scrollToMonth(k,false)};
 window.addEventListener('resize',()=>{if(window.innerWidth!==lastW){lastW=window.innerWidth;refit()}});
