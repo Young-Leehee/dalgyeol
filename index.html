@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -27,7 +27,7 @@
   --sel:#FDF9EF;
   --cellH:88px;
   --hdrH:77px;       /* 상단 로고 영역 높이 (자동 계산) */
-  --floatB:28px;     /* 팝업이 화면 바닥에서 떨어진 거리 */
+  --floatB:28px;     /* 설정·메모 창이 화면 바닥에서 떨어진 거리 */
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:none}
@@ -78,13 +78,16 @@ header{position:sticky;top:0;z-index:6;background:var(--bg);
 .b-brk{bottom:2px;background:var(--gray);color:#6E656A}
 #spacer{height:0}
 .grab{width:36px;height:4px;border-radius:2px;background:#E3DCE0;margin:0 auto 10px}
-/* 날짜 팝업 (떠 있는 카드) */
-.day{position:fixed;left:50%;bottom:var(--floatB);transform:translate(-50%,calc(100% + 60px));
-  width:calc(100% - 24px);max-width:456px;max-height:50vh;overflow:auto;overscroll-behavior:contain;
-  background:#fff;border-radius:22px;box-shadow:0 8px 30px rgba(58,46,57,.16);
-  padding:10px 18px 18px;z-index:9;transition:transform .25s}
+/* 날짜 팝업: 화면 맨 아래에 붙는 시트 */
+.day{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);
+  width:100%;max-width:480px;max-height:55vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(58,46,57,.12);
+  padding:0 18px calc(18px + env(safe-area-inset-bottom));z-index:9;transition:transform .25s}
 .day.on{transform:translate(-50%,0)}
-.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+/* 끌어서 닫는 손잡이 영역 (손잡이 + 날짜 제목 줄) */
+.dtop{position:sticky;top:0;z-index:2;background:#fff;padding-top:10px;touch-action:none;cursor:grab}
+.dtop .grab{width:44px;height:5px;margin:0 auto 12px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:6px}
 .dl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .dt{font-size:17px;font-weight:800;margin-right:2px}
 .chip{background:var(--gray-t);border-radius:8px;padding:3px 7px;font-size:11.5px;font-weight:600;color:#6b5a68;white-space:nowrap}
@@ -168,7 +171,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <header>
   <div class="logo">달<span>결</span><small>나의 주기 기록</small></div>
   <button class="icon-btn" id="btnSet" aria-label="설정">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.830-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
 </header>
 
@@ -190,7 +193,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <input type="file" id="file" accept=".json,application/json" hidden>
 
 <script>
-const APP_VER='달결 v3';
+const APP_VER='달결 v4';
 const KEY='dalgyeol-v1',OLD_KEY='lunanote-v1';
 const $=s=>document.querySelector(s);
 const WD=['일','월','화','수','목','금','토'];
@@ -454,10 +457,10 @@ function openDay(d,noScroll){
   const lg=S.logs[d]||{},pi=pillInfo(d);
   const {inP,recent,next}=periodCtx(d);
   const taken=!!S.pill.taken[d];
-  let h=`<div class="grab"></div>
+  let h=`<div class="dtop"><div class="grab"></div>
     <div class="dh"><div class="dl"><span class="dt">${fmtLong(d)}</span>
     ${dayChips(d).map(c=>`<span class="chip">${c}</span>`).join('')}</div>
-    <button class="fab" data-a="memo" aria-label="메모">${lg.memo?ICON.pencil:ICON.plus}</button></div><div class="list">`;
+    <button class="fab" data-a="memo" aria-label="메모">${lg.memo?ICON.pencil:ICON.plus}</button></div></div><div class="list">`;
 
   // 생리: 상황에 따라 시작 / 종료 / n일차
   if(inP){
@@ -490,8 +493,7 @@ function openDay(d,noScroll){
   h+=`</div>`;
 
   const box=$('#day');box.innerHTML=h;box.classList.add('on');
-  const fb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--floatB'))||28;
-  const ph=box.offsetHeight+fb;
+  const ph=box.offsetHeight;
   $('#spacer').style.height=ph+'px';
   if(noScroll)return;
   // 누른 날짜가 팝업에 가려지면 살짝 올려줌
@@ -646,7 +648,41 @@ async function saveFile(name,text,type){
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 
-/* ---------- 아래로 끌어서 닫기 (팝업 자체를 끌 때만) ---------- */
+/* ---------- 날짜 팝업 터치 처리 ----------
+   · 손잡이/날짜 제목 줄(.dtop)을 아래로 끌면 → 팝업 닫기
+   · 항목 부분을 끌면 → 팝업 안에서만 스크롤, 뒤 달력은 움직이지 않음
+   · 팝업 바깥(달력)을 끌면 → 달력 스크롤 (팝업 유지) */
+(function(){
+  const el=$('#day');let y0=0,dy=0,lastY=0,drag=false;
+  el.addEventListener('touchstart',e=>{
+    const y=e.touches[0].clientY;lastY=y;
+    drag=!!e.target.closest('.dtop');
+    if(drag){y0=y;dy=0}
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    const y=e.touches[0].clientY;
+    if(drag){
+      e.preventDefault();
+      dy=Math.max(0,y-y0);
+      el.style.transition='none';el.style.transform=`translate(-50%,${dy}px)`;
+      return;
+    }
+    const fingerUp=y<lastY;lastY=y;
+    const canScroll=el.scrollHeight>el.clientHeight+1;
+    const atTop=el.scrollTop<=0,atBottom=el.scrollTop+el.clientHeight>=el.scrollHeight-1;
+    if(!canScroll||(!fingerUp&&atTop)||(fingerUp&&atBottom))e.preventDefault();
+  },{passive:false});
+  const end=()=>{
+    if(!drag)return;drag=false;
+    el.style.transition='';el.style.transform='';
+    if(dy>60)closeDay();
+    dy=0;
+  };
+  el.addEventListener('touchend',end);
+  el.addEventListener('touchcancel',end);
+})();
+
+/* ---------- 설정·메모 창: 아래로 끌어서 닫기 ---------- */
 function swipeClose(el,onClose){
   let y0=null,dy=0;
   el.addEventListener('touchstart',e=>{
@@ -665,7 +701,6 @@ function swipeClose(el,onClose){
     y0=null;dy=0;
   });
 }
-swipeClose($('#day'),closeDay);
 swipeClose($('#sheet'),()=>closeSheet());
 
 /* ---------- 이벤트 ---------- */
